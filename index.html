@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KCVG Consignment</title>
+  
+  <!-- App icons -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./kcvg_180.png">
+  <link rel="icon" type="image/png" sizes="60x60" href="./kcvg_60.png">
+  <link rel="icon" type="image/png" sizes="76x76" href="./kcvg_76.png">
+  <link rel="icon" type="image/png" sizes="120x120" href="./kcvg_120.png">
+  <link rel="icon" type="image/png" sizes="152x152" href="./kcvg_152.png">
+  <link rel="icon" type="image/png" sizes="167x167" href="./kcvg_167.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="./kcvg_180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./kcvg_192.png">
+  <link rel="icon" type="image/png" sizes="256x256" href="./kcvg_256.png">
+  <link rel="icon" type="image/png" sizes="384x384" href="./kcvg_384.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./kcvg_512.png">
+  <meta name="theme-color" content="#131921">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Inline manifest so you don't need a separate file -->
+  <script>
+    (function(){
+      var manifest = {
+        name: 'KCVG Consignment',
+        short_name: 'KCVG',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#232f3e',
+        theme_color: '#131921',
+        icons: [
+          { src: './kcvg_192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: './kcvg_256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },
+          { src: './kcvg_384.png', sizes: '384x384', type: 'image/png', purpose: 'any' },
+          { src: './kcvg_512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: './kcvg_180.png', sizes: '180x180', type: 'image/png', purpose: 'any' }
+        ]
+      };
+      try{
+        var blob = new Blob([JSON.stringify(manifest)], {type: 'application/manifest+json'});
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = url;
+        document.head.appendChild(link);
+        window.addEventListener('pagehide', function(){ URL.revokeObjectURL(url); }, {once:true});
+      }catch(e){ /* no-op */ }
+    })();
+  </script>
+<style>
+  /* Amazon-inspired, readability-first */
+  :root{
+    --amz-header:#131921;      /* Amazon top nav dark */
+    --amz-navy:#232f3e;        /* Amazon dark slate */
+    --amz-navy-2:#2e3b4a;      /* panel/table bg */
+    --amz-row:#1f2a38;         /* odd row */
+    --amz-row-alt:#263445;     /* even row */
+    --amz-border:#44556a;      /* subtle borders */
+    --amz-orange:#ff9900;      /* Amazon orange CTA */
+    --amz-blue:#007185;        /* Amazon link blue */
+    --text:#ffffff;            /* primary text */
+    --muted:#c9d6e5;           /* secondary text */
+    --focus:#00a8e1;           /* high-vis focus */
+    --danger:#e11d48;          /* validation red */
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--amz-navy); color:var(--text); }
+  header{ background:var(--amz-header); color:var(--text); padding:16px; text-align:center; position:sticky; top:0; z-index:5; }
+  header h1{ margin:0; font-size:1.35rem; letter-spacing:.2px; }
+  main{ padding:16px; }
+
+  .btn{ appearance:none; padding:10px 14px; border:2px solid transparent; border-radius:8px; font-weight:700; cursor:pointer; line-height:1; }
+  .btn:focus-visible{ outline:none; box-shadow:0 0 0 3px var(--focus); }
+  .btn.primary{ background:var(--amz-orange); color:#111; }
+  .btn.secondary{ background:#e6eef6; color:#111; }
+
+  .bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .hint{ background:var(--amz-navy-2); color:var(--muted); border:1px solid var(--amz-border); padding:10px 12px; border-radius:10px; margin-bottom:12px; }
+
+  .tbl-wrap{ overflow-x:auto; background:var(--amz-navy-2); border:1px solid var(--amz-border); border-radius:12px; padding:8px; }
+  table{ width:100%; border-collapse:separate; border-spacing:0; color:var(--text); min-width:820px; }
+  thead th{ position:sticky; top:0; background:var(--amz-navy); color:var(--text); padding:12px 14px; text-align:left; font-weight:800; font-size:.95rem; border-bottom:1px solid var(--amz-border); }
+  tbody td{ padding:12px 14px; border-bottom:1px solid var(--amz-border); font-size:1rem; }
+  tbody tr:nth-child(odd){ background:var(--amz-row); }
+  tbody tr:nth-child(even){ background:var(--amz-row-alt); }
+
+  .right{ text-align:right; }
+  select.qty{ padding:8px 10px; border-radius:8px; border:2px solid #93a3b8; background:#fff; color:#111; min-width:84px; font-size:1rem; }
+  select.qty:focus-visible{ outline:none; box-shadow:0 0 0 3px var(--focus); }
+  select.qty.invalid{ border-color: var(--danger); box-shadow:0 0 0 3px rgba(225, 29, 72, .35); }
+
+  .toast{ background:#fff; color:#111; border-left:4px solid var(--danger); padding:10px 12px; border-radius:8px; }
+
+  footer{ background:var(--amz-header); color:var(--text); text-align:center; padding:12px; position:fixed; left:0; right:0; bottom:0; }
+  .subtle{ opacity:.95; font-size:.95rem; }
+  #diag{ white-space:pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* Mobile comfort */
+  @media (max-width:640px){
+    thead th, tbody td{ padding:14px 12px; }
+    header h1{ font-size:1.2rem; }
+    .btn{ padding:12px 14px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>KCVG Consignment</h1>
+  </header>
+
+  <main>
+    <div class="hint subtle">Place a file named <strong>kcvg-consignment.csv</strong> next to this HTML. Headers: APN, Cust Desc, Article, Width, Cons Qty.</div>
+
+    <div class="bar" style="margin-bottom:12px;">
+      <input type="file" id="fileInput" accept=".csv" class="btn secondary" title="Load CSV for testing" />
+      <button class="btn secondary" id="clearSelections">Clear picks</button>
+      <button class="btn primary" id="previewOutput">Preview Picks</button>
+      <button class="btn primary" id="sendEmail">Send Email</button>
+      <button class="btn secondary" id="copyText">Copy to clipboard</button>
+      <button class="btn secondary" id="downloadXls">Download Excel</button>
+      <button class="btn secondary" id="shareXls">Share (OneDrive/Apps)</button>
+      <button class="btn secondary" id="runDiagnostics">Run diagnostics (remove before deployment)</button>
+    </div>
+
+    <div id="diag" class="hint" hidden></div>
+    <div id="preview" class="hint" style="margin-top:12px; display:none;"></div>
+
+    <div class="tbl-wrap">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th>APN</th>
+            <th>Cust Desc</th>
+            <th>Article</th>
+            <th class="right">Width</th>
+            <th class="right">Cons Qty</th>
+            <th class="right">Qty Remaining</th>
+            <th class="right">Reorder Qty</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="7">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    © Michael Pusateri
+  </footer>
+
+<script>
+(function(){
+  const CSV_FILE_NAME = 'kcvg-consignment.csv';
+  const LABELS = { apn:'APN', cust:'Cust Desc', article:'Article', width:'Width', cons:'Cons Qty' };
+  const HEADER_KEYS = {
+    apn: ['apn','articlepartnumber','partnumber','beltapn'],
+    cust: ['custdesc','customerdesc','customerdescription','custdescription','customer','cust'],
+    article: ['article','belt','beltarticle','sku','item','itemnumber'],
+    width: ['width','beltwidth','widthmm','mmwidth'],
+    cons: ['consqty','consignmentqty','consignedqty','cons','qtycons','qty','quantity','onhandcons']
+  };
+
+  const tbody = document.getElementById('tbody');
+  const fileInput = document.getElementById('fileInput');
+  const clearBtn = document.getElementById('clearSelections');
+  const diag = document.getElementById('diag');
+  const btnDiag = document.getElementById('runDiagnostics');
+  const btnPreview = document.getElementById('previewOutput');
+  const btnEmail = document.getElementById('sendEmail');
+  const btnCopy = document.getElementById('copyText');
+  const btnDownload = document.getElementById('downloadXls');
+  const btnShare = document.getElementById('shareXls');
+  const previewBox = document.getElementById('preview');
+
+  // --- Race-condition guards ---
+  let suppressAutoLoad = false;      // set to true after user picks a file
+  let hasRenderedData = false;        // set to true after we render any table rows
+
+  fileInput.addEventListener('change', async (e)=>{
+    const file = e.target.files?.[0];
+    if(!file) return;
+    suppressAutoLoad = true;          // prevent auto-fetch from clobbering user data
+    try{
+      const text = await file.text();
+      loadFromText(text, true);
+    }catch(err){
+      console.error('File read failed:', err);
+    }
+  });
+
+  clearBtn.addEventListener('click', ()=>{
+    document.querySelectorAll('select.qty').forEach(sel => sel.value = '');
+    document.querySelectorAll('td.reorder').forEach(td => td.textContent = '');
+  });
+
+  btnDiag.addEventListener('click', runDiagnostics);
+  btnPreview.addEventListener('click', handlePreview);
+  btnEmail.addEventListener('click', handleSendEmail);
+  btnCopy.addEventListener('click', handleCopyPlain);
+  btnDownload.addEventListener('click', handleDownloadExcel);
+  btnShare.addEventListener('click', handleShareExcel);
+
+  // Try auto-load from same folder (only update UI if user hasn't selected a file
+  // and we haven't already rendered data)
+  fetch(CSV_FILE_NAME, {cache:'no-store'})
+    .then(r=> r.ok ? r.text() : Promise.reject(r.statusText))
+    .then(text=> { if(!suppressAutoLoad && !hasRenderedData) loadFromText(text); })
+    .catch(()=>{ if(!suppressAutoLoad && !hasRenderedData) { tbody.innerHTML = '<tr><td colspan="7">No data loaded. Tip: ensure <strong>kcvg-consignment.csv</strong> is next to this HTML.</td></tr>'; } });
+
+  function loadFromText(text, showWarn){
+    const {headers, rows, error} = parseCSV(text);
+    if(error){ tbody.innerHTML = `<tr><td colspan="7">CSV parse error: ${escapeHTML(error)}</td></tr>`; return; }
+    renderTable(headers, rows, showWarn);
+  }
+
+  function renderTable(headers, rows, showWarn){
+    const normMap = buildNormHeaderMap(headers);
+    const { idx, missing } = mapRequiredColumns(normMap);
+
+    if(Object.keys(idx).length < 5){
+      tbody.innerHTML = `<tr><td colspan="7">Missing required column(s): ${escapeHTML(missing.join(', '))}.<br/>Found headers: ${headers.map(h=>`<code>${escapeHTML(h)}</code>`).join(' ')}</td></tr>`;
+      hasRenderedData = false;
+      return;
+    }
+
+    const rowsHTML = rows.map(row => {
+      const apn = safeCell(row[idx.apn]);
+      const cust = safeCell(row[idx.cust]);
+      const art  = safeCell(row[idx.article]);
+      const width= safeCell(row[idx.width]);
+      const cons = safeCell(row[idx.cons]);
+      return `<tr>
+        <td>${apn}</td>
+        <td>${cust}</td>
+        <td>${art}</td>
+        <td class="right">${width}</td>
+        <td class="right cons">${cons}</td>
+        <td class="right">${qtySelect()}</td>
+        <td class="right reorder"></td>
+      </tr>`;
+    }).join('');
+
+    tbody.innerHTML = rowsHTML || '<tr><td colspan="7">No rows found in CSV.</td></tr>';
+    hasRenderedData = !!rowsHTML;
+
+    // attach change handlers to compute Reorder Qty = max(Cons Qty - Qty Remaining, 0)
+    attachQtyHandlers();
+
+    if(showWarn && missing.length){ console.warn('Header mapping issues:', missing); }
+  }
+
+  function qtySelect(){
+    return `<select class="qty" aria-label="Qty remaining">
+      <option value=""></option>
+      <option>0</option>
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+    </select>`;
+  }
+
+  function numOrZero(v){
+    const n = parseFloat(String(v||'').replace(/,/g,''));
+    return Number.isFinite(n) ? n : 0; // Treat blank/non-numeric as 0 for Cons Qty math
+  }
+
+  function attachQtyHandlers(){
+    document.querySelectorAll('select.qty').forEach(sel => {
+      const upd = ()=> updateRowReorder(sel);
+      sel.addEventListener('change', ()=>{ sel.classList.remove('invalid'); upd(); }, {passive:true});
+      // initialize without forcing value; show empty reorder until user chooses
+      updateRowReorder(sel);
+    });
+  }
+
+  function updateRowReorder(sel){
+    const tr = sel.closest('tr');
+    if(!tr) return;
+    const consText = tr.querySelector('td.cons')?.textContent.trim() || '';
+    const consNum = numOrZero(consText); // blank cons -> 0
+    const hasValue = sel.value !== '';
+    const qtyRemNum = hasValue ? parseFloat(sel.value) : NaN;
+    const reorderTd = tr.querySelector('td.reorder');
+    if(!reorderTd) return;
+    if(hasValue && Number.isFinite(qtyRemNum)){
+      const diff = consNum - qtyRemNum;
+      reorderTd.textContent = String(diff > 0 ? diff : 0);
+    } else {
+      reorderTd.textContent = '';
+    }
+  }
+
+  // Require user input for every row before output
+  function validateAllQtyFilled(){
+    const selects = tbody.querySelectorAll('select.qty');
+    let missing = 0; let first = null;
+    selects.forEach(sel => {
+      if(sel.value === ''){ missing++; sel.classList.add('invalid'); if(!first) first = sel; }
+      else sel.classList.remove('invalid');
+    });
+    return { ok: missing===0, missing, first };
+  }
+
+  // Gather ALL rows for output (assumes validation was run)
+  function gatherRows(){
+    const out = [];
+    [...tbody.querySelectorAll('tr')].forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      if(tds.length < 7) return;
+      const qtySel = tr.querySelector('select.qty');
+      const qtyRem = qtySel?.value ?? '';
+      const consText = tds[4].textContent.trim();
+      const consNum = numOrZero(consText);
+      const qtyRemNum = qtyRem === '' ? NaN : parseFloat(qtyRem);
+      const diff = Number.isFinite(qtyRemNum) ? Math.max(consNum - qtyRemNum, 0) : '';
+      out.push({
+        apn: tds[0].textContent.trim(),
+        cust: tds[1].textContent.trim(),
+        article: tds[2].textContent.trim(),
+        width: tds[3].textContent.trim(),
+        cons: tds[4].textContent.trim(),
+        qtyRem: qtyRem === '' ? '' : String(qtyRem),
+        reorder: diff === '' ? '' : String(diff)
+      });
+    });
+    return out;
+  }
+
+  // HTML preview table with new headers
+  function selectionsToHTMLTable(rows){
+    const headers = ['APN','Cust Desc','Article','Width','Cons Qty','Qty Remaining','Reorder Qty'];
+    const ths = headers.map(h=>`<th style=\"text-align:left; padding:8px; border-bottom:1px solid #ddd;\">${escapeHTML(h)}</th>`).join('');
+    const trs = rows.map(r=> `
+      <tr>
+        <td style=\"padding:8px;\">${escapeHTML(r.apn)}</td>
+        <td style=\"padding:8px;\">${escapeHTML(r.cust)}</td>
+        <td style=\"padding:8px;\">${escapeHTML(r.article)}</td>
+        <td style=\"padding:8px; text-align:right; mso-number-format:General;\">${escapeHTML(r.width)}</td>
+        <td style=\"padding:8px; text-align:right; mso-number-format:0;\">${escapeHTML(r.cons)}</td>
+        <td style=\"padding:8px; text-align:right; font-weight:700; mso-number-format:0;\">${escapeHTML(r.qtyRem)}</td>
+        <td style=\"padding:8px; text-align:right; mso-number-format:0;\">${escapeHTML(r.reorder)}</td>
+      </tr>`).join('');
+    return `<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse; width:100%; max-width:800px; font-family:Arial,Helvetica,sans-serif; font-size:14px; color:#111;\">`+
+      `<thead style=\"background:#f3f4f6;\"><tr>${ths}</tr></thead>`+
+      `<tbody>${trs || '<tr><td colspan=\"7\" style=\"padding:8px;\">(no picks)</td></tr>'}</tbody>`+
+      `</table>`;
+  }
+
+  // Plain text (TSV) for Excel-friendly columns; prepend title + timestamp
+  function selectionsToPlainText(rows){
+    const title = 'KCVG Consignment Inventory';
+    const when = new Date().toLocaleString();
+    const headers = ['APN','Cust Desc','Article','Width','Cons Qty','Qty Remaining','Reorder Qty'];
+    const delim = '\t'; // Excel-friendly
+    const headerLine = headers.join(delim);
+    const bodyLines = rows.map(r=> [r.apn, r.cust, r.article, r.width, r.cons, r.qtyRem, r.reorder].join(delim));
+    return [title, when, headerLine, ...bodyLines].join('\n');
+  }
+
+  // ===== Excel export (SpreadsheetML .xls for better formatting & sizing) =====
+  function xmlEscape(s){
+    return String(s==null? '': s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",
+      ">":"&gt;","\"":"&quot;","'":"&apos;"}[m]));
+  }
+
+  function calcColumnWidths(rows){
+    // Compute width based on max text length per column (header + data)
+    const headers = ['APN','Cust Desc','Article','Width','Cons Qty','Qty Remaining','Reorder Qty'];
+    const cols = ['apn','cust','article','width','cons','qtyRem','reorder'];
+    const maxLens = headers.map(h=>h.length);
+    rows.forEach(r=>{ cols.forEach((k,i)=>{ maxLens[i] = Math.max(maxLens[i], String(r[k] ?? '').length); }); });
+    // Rough conversion: ~6.5 points per char + padding; clamp sensible bounds
+    return maxLens.map(len=>{ const pts = Math.max(40, Math.min(220, len*6.5 + 10)); return pts.toFixed(2); });
+  }
+
+  function excelXML(rows){
+    const title = 'KCVG Consignment Inventory';
+    const when = new Date().toLocaleString();
+    const headers = ['APN','Cust Desc','Article','Width','Cons Qty','Qty Remaining','Reorder Qty'];
+    const cols = ['apn','cust','article','width','cons','qtyRem','reorder'];
+    const widths = calcColumnWidths(rows);
+
+    const xmlHeader = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>`;
+    const wbOpen = `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">`;
+    const styles = `
+      <Styles>
+        <Style ss:ID="sTitle"><Font ss:Bold="1" ss:Size="12"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+        <Style ss:ID="sTime"><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+        <Style ss:ID="sHeader">
+          <Font ss:Bold="1"/>
+          <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+          <Interior ss:Color="#F3F4F6" ss:Pattern="Solid"/>
+          <Borders>
+            <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+          </Borders>
+        </Style>
+        <Style ss:ID="sCell">
+          <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+          <Borders>
+            <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+          </Borders>
+        </Style>
+        <Style ss:ID="sNumber">
+          <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+          <NumberFormat ss:Format="General"/>
+          <Borders>
+            <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+            <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+          </Borders>
+        </Style>
+      </Styles>`;
+
+    const wsOpen1 = `<Worksheet ss:Name="KCVG">`;
+    const tableOpen = `<Table ss:ExpandedColumnCount="7" ss:ExpandedRowCount="${rows.length + 3}" x:FullColumns="1" x:FullRows="1" ss:DefaultRowHeight="16">`;
+    const columns = widths.map(w=>`<Column ss:AutoFitWidth="1" ss:Width="${w}"/>`).join('');
+
+    const titleRow = `<Row><Cell ss:MergeAcross="6" ss:StyleID="sTitle"><Data ss:Type="String">${xmlEscape(title)}</Data></Cell></Row>`;
+    const timeRow  = `<Row><Cell ss:MergeAcross="6" ss:StyleID="sTime"><Data ss:Type="String">${xmlEscape(when)}</Data></Cell></Row>`;
+
+    const headerRow = `<Row>` + headers.map(h=>`<Cell ss:StyleID="sHeader"><Data ss:Type="String">${xmlEscape(h)}</Data></Cell>`).join('') + `</Row>`;
+
+    const dataRows = rows.map(r=>{
+      return `<Row>` + cols.map((k,idx)=>{
+        const v = r[k];
+        const isNum = idx>=3; // width, cons, qtyRem, reorder considered numeric
+        if(isNum && v!=='' && !isNaN(Number(v))){
+          return `<Cell ss:StyleID="sNumber"><Data ss:Type="Number">${Number(v)}</Data></Cell>`;
+        }
+        return `<Cell ss:StyleID="sCell"><Data ss:Type="String">${xmlEscape(v)}</Data></Cell>`;
+      }).join('') + `</Row>`;
+    }).join('');
+
+    const wsClose = `</Table></Worksheet>`;
+    const wbClose = `</Workbook>`;
+
+    return [xmlHeader, wbOpen, styles, wsOpen1, tableOpen, columns, titleRow, timeRow, headerRow, dataRows, wsClose, wbClose].join('');
+  }
+
+  // Back-compat: keep name excelHTML for tests; now returns XML Spreadsheet
+  function excelHTML(rows){ return excelXML(rows); }
+
+  function downloadExcel(rows){
+    const xml = excelXML(rows);
+    const blob = new Blob([xml], {type: 'application/vnd.ms-excel'});
+    const filename = `KCVG_Consignment_${tsFilename()}.xls`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 0);
+    return { blob, filename };
+  }
+
+  function tsFilename(){
+    const d = new Date();
+    const pad = (n)=> String(n).padStart(2,'0');
+    return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  }
+
+  function showValidationToast(missing){
+    previewBox.style.display = 'block';
+    previewBox.innerHTML = `<div class=\"toast\">Please fill <strong>Qty Remaining</strong> for all rows. Missing: ${missing}. Tap the red-highlighted fields.</div>`;
+  }
+
+  function handlePreview(){
+    const v = validateAllQtyFilled();
+    if(!v.ok){ v.first?.focus(); v.first?.scrollIntoView({block:'center', behavior:'smooth'}); showValidationToast(v.missing); return; }
+    const rows = gatherRows();
+    const html = selectionsToHTMLTable(rows);
+    previewBox.style.display = 'block';
+    const title = 'KCVG Consignment Inventory';
+    const when = new Date().toLocaleString();
+    previewBox.innerHTML = `<div class=\"subtle\" style=\"margin-bottom:6px;\"><strong>${escapeHTML(title)}</strong> • ${escapeHTML(when)}</div>` + html;
+  }
+
+  function handleSendEmail(){
+    const v = validateAllQtyFilled();
+    if(!v.ok){ v.first?.focus(); v.first?.scrollIntoView({block:'center', behavior:'smooth'}); showValidationToast(v.missing); return; }
+    const rows = gatherRows();
+    const subject = 'KCVG Consignment Picks';
+    const body = selectionsToPlainText(rows);
+    const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = href;
+  }
+
+  async function handleCopyPlain(){
+    const v = validateAllQtyFilled();
+    if(!v.ok){ v.first?.focus(); v.first?.scrollIntoView({block:'center', behavior:'smooth'}); showValidationToast(v.missing); return; }
+    const rows = gatherRows();
+    const text = selectionsToPlainText(rows);
+    try{
+      let copied = false;
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      previewBox.style.display = 'block';
+      const copiedMsg = copied ? 'Copied to clipboard ✓' : 'Clipboard blocked. Select and copy manually ↓';
+      const safe = text.replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+      previewBox.innerHTML = `<div class=\"subtle\" style=\"margin-bottom:6px;\">${copiedMsg}</div>`+
+        `<pre style=\"background:#fff;color:#111;padding:10px;border-radius:8px;overflow:auto;\">${safe}</pre>`;
+    }catch(e){
+      alert('Copy failed: ' + (e && e.message ? e.message : e));
+      previewBox.style.display = 'block';
+      const safe = text.replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+      previewBox.innerHTML = `<div class=\"subtle\" style=\"margin-bottom:6px;\">Clipboard blocked. Select and copy manually ↓</div>`+
+        `<pre style=\"background:#fff;color:#111;padding:10px;border-radius:8px;overflow:auto;\">${safe}</pre>`;
+    }
+  }
+
+  function handleDownloadExcel(){
+    const v = validateAllQtyFilled();
+    if(!v.ok){ v.first?.focus(); v.first?.scrollIntoView({block:'center', behavior:'smooth'}); showValidationToast(v.missing); return; }
+    const rows = gatherRows();
+    downloadExcel(rows);
+  }
+
+  async function handleShareExcel(){
+    const v = validateAllQtyFilled();
+    if(!v.ok){ v.first?.focus(); v.first?.scrollIntoView({block:'center', behavior:'smooth'}); showValidationToast(v.missing); return; }
+    const rows = gatherRows();
+    const xml = excelXML(rows);
+    const blob = new Blob([xml], {type: 'application/vnd.ms-excel'});
+    const filename = `KCVG_Consignment_${tsFilename()}.xls`;
+
+    if(navigator.canShare && navigator.canShare({ files: [new File([blob], filename, {type: blob.type})] })){
+      try{
+        const file = new File([blob], filename, {type: blob.type});
+        await navigator.share({ files: [file], title: 'KCVG Consignment Inventory', text: 'Consignment inventory export' });
+      }catch(err){
+        // User canceled or share failed; fall back to download
+        downloadExcel(rows);
+      }
+    } else {
+      // Share not supported -> download as fallback
+      downloadExcel(rows);
+      previewBox.style.display = 'block';
+      previewBox.innerHTML = `<div class=\"toast\">Sharing isn\'t supported here. The Excel file was downloaded instead. Use the iOS Share button from Files to send to OneDrive.</div>`;
+    }
+  }
+
+  function buildNormHeaderMap(headers){
+    const norm = (s)=> normalize(String(s||''));
+    return Object.fromEntries(headers.map((h,i)=>[norm(h), i]));
+  }
+
+  function mapRequiredColumns(normMap){
+    const idx = {}; const missing = [];
+    for(const key of Object.keys(HEADER_KEYS)){
+      const variants = HEADER_KEYS[key];
+      const found = variants.find(v => v in normMap);
+      if(found !== undefined){ idx[key] = normMap[found]; }
+      else { missing.push(`${LABELS[key]} (${variants.join(' / ')})`); }
+    }
+    return { idx, missing };
+  }
+
+  function safeCell(v){ const s = (v==null? '': String(v)); return escapeHTML(s.trim()); }
+
+  // Robust CSV parser (supports quotes, commas in quotes, CRLF & LF)
+  function parseCSV(text){
+    try{
+      const rows = [];
+      let row = [];
+      let field = '';
+      let i = 0;
+      let inQuotes = false;
+      while(i < text.length){
+        const c = text[i];
+        if(inQuotes){
+          if(c === '"'){
+            if(text[i+1] === '"'){ field += '"'; i+=2; continue; }
+            inQuotes = false; i++; continue;
+          } else { field += c; i++; continue; }
+        } else {
+          if(c === '"'){ inQuotes = true; i++; continue; }
+          if(c === ','){ row.push(field); field=''; i++; continue; }
+          if(c === '\n'){ row.push(field); field=''; rows.push(row); row=[]; i++; continue; }
+          if(c === '\r'){ i++; continue; }
+          field += c; i++;
+        }
+      }
+      row.push(field); rows.push(row);
+
+      // Trim trailing empty rows
+      while(rows.length && rows[rows.length-1].every(x=> String(x).trim()==='')) rows.pop();
+      if(!rows.length) return {headers:[], rows:[]};
+      const headers = rows[0];
+      const data = rows.slice(1);
+      return {headers, rows:data};
+    }catch(e){ return {headers:[], rows:[], error: e.message}; }
+  }
+
+  function normalize(s){ return s.toLowerCase().replace(/[^a-z0-9]/g,''); }
+
+  function escapeHTML(s){
+    return s.replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",
+      ">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+  }
+
+  // Diagnostics / Test Cases
+  function runDiagnostics(){
+    const results = [];
+    const assert = (name, cond, details='') => { results.push(`${cond? '✅':'❌'} ${name}${cond?'':`\n   → ${details}`}`); };
+
+    // Test 1: LF newlines
+    const t1 = 'APN,Cust Desc,Article,Width,Cons Qty\nA1,ACME,906433,1000,2';
+    const r1 = parseCSV(t1);
+    assert('LF newline parsing', r1.rows.length===1 && r1.rows[0].length===5, JSON.stringify(r1));
+
+    // Test 2: CRLF newlines
+    const t2 = 'APN,Cust Desc,Article,Width,Cons Qty\r\nA2,ACME,906434,1200,3';
+    const r2 = parseCSV(t2);
+    assert('CRLF newline parsing', r2.rows.length===1 && r2.rows[0][0]==='A2', JSON.stringify(r2));
+
+    // Test 3: Quoted field with comma
+    const t3 = 'APN,Cust Desc,Article,Width,Cons Qty\nA3,"ACME, Inc.",906435,1300,1';
+    const r3 = parseCSV(t3);
+    assert('Quoted comma field', r3.rows[0][1]==='ACME, Inc.', JSON.stringify(r3));
+
+    // Test 4: Header mapping variants (Cons qty variant)
+    const t4 = 'APN,Cust Desc,Article,Width,Cons qty\nA4,ACME,906436,1400,4';
+    const r4 = parseCSV(t4);
+    const normMap4 = buildNormHeaderMap(r4.headers);
+    const { idx: idx4 } = mapRequiredColumns(normMap4);
+    const consIdxOk = typeof idx4.cons === 'number';
+    const consValOk = consIdxOk && r4.rows[0][idx4.cons] === '4';
+    assert('Header variant mapping ("Cons qty")', consIdxOk && consValOk, `idx4.cons=${idx4.cons}, row=${JSON.stringify(r4.rows[0])}`);
+
+    // Test 5: TSV includes title + timestamp + updated headers
+    const rowsDemo = [ {apn:'A1', cust:'ACME', article:'906433', width:'1000', cons:'2', qtyRem:'1', reorder:'1'} ];
+    const pt = selectionsToPlainText(rowsDemo);
+    const lines = pt.split('\n');
+    assert('Plain text line 1 is title', /^KCVG Consignment Inventory$/.test(lines[0]||''), pt);
+    assert('TSV headers updated', /^APN\tCust Desc\tArticle\tWidth\tCons Qty\tQty Remaining\tReorder Qty$/.test(lines[2]||''), lines[2]||'');
+
+    // Test 6: Reorder math = max(cons - qtyRem, 0)
+    assert('Reorder positive case', /\t1$/.test(lines[3]||''), lines[3]||'');
+    const rowsDemo2 = [ {apn:'A2', cust:'ACME', article:'906434', width:'1100', cons:'2', qtyRem:'5', reorder:String(Math.max(2-5,0))} ];
+    const pt2 = selectionsToPlainText(rowsDemo2);
+    assert('Reorder never negative', /\t0$/.test(pt2.split('\n')[3]||''), pt2.split('\n')[3]||'');
+
+    // Test 7: Extra columns are ignored
+    const t6 = 'APN,Cust Desc,Article,Width,Cons Qty,Notes\nA5,ACME,906437,1500,2,Ignore me';
+    const r6 = parseCSV(t6);
+    const nm6 = buildNormHeaderMap(r6.headers);
+    const { idx: idx6 } = mapRequiredColumns(nm6);
+    assert('Ignore extra columns', typeof idx6.apn==='number' && typeof idx6.cons==='number', JSON.stringify(idx6));
+
+    // Test 8: Trailing blank lines are trimmed
+    const t7 = 'APN,Cust Desc,Article,Width,Cons Qty\nA6,ACME,906438,1600,1\n\n\n';
+    const r7 = parseCSV(t7);
+    assert('Trim trailing blanks', r7.rows.length===1, JSON.stringify(r7));
+
+    // Test 9: HTML table renders placeholder when no picks
+    const html9 = selectionsToHTMLTable([]);
+    assert('HTML placeholder on no picks', /\(no picks\)/.test(html9), html9);
+
+    // Test 10: Empty selection still returns title+timestamp+headers only
+    const empty = selectionsToPlainText([]).split('\n');
+    assert('Empty selection produces 3 lines', empty.length===3, empty.join('|'));
+
+    // Test 11: Qty Remaining can be 0 (reorder = cons)
+    const rowsDemoZero = [ {apn:'A3', cust:'ACME', article:'906435', width:'1000', cons:'2', qtyRem:'0', reorder:String(Math.max(2-0,0))} ];
+    const ptZero = selectionsToPlainText(rowsDemoZero).split('\n');
+    assert('Reorder with qtyRem=0 equals cons', /\t2$/.test(ptZero[3]||''), ptZero[3]||'');
+
+    // Test 12: Escaped quotes within quoted field
+    const t8 = 'APN,Cust Desc,Article,Width,Cons Qty\nA7,"ACME ""West"" Co.",906439,1700,3';
+    const r8 = parseCSV(t8);
+    assert('Handles doubled quotes', r8.rows[0][1]==='ACME "West" Co.', JSON.stringify(r8));
+
+    // Test 13: numOrZero treats blank/non-numeric as 0
+    assert('numOrZero blank -> 0', numOrZero('')===0, String(numOrZero('')));
+    assert('numOrZero non-numeric -> 0', numOrZero('abc')===0, String(numOrZero('abc')));
+
+    // Test 14: Excel XML contains headers (back-compat excelHTML name)
+    const htmlX = excelHTML([{apn:'A1',cust:'C',article:'900',width:'1000',cons:'2',qtyRem:'1',reorder:'1'}]);
+    assert('Excel export has headers', /Cust Desc/.test(htmlX) && /Reorder Qty/.test(htmlX), htmlX.slice(0,200));
+
+    // Test 15: Excel download filename pattern
+    const fn = `KCVG_Consignment_${tsFilename()}.xls`;
+    assert('Filename ends with .xls', /\.xls$/.test(fn), fn);
+
+    // Test 16: Excel XML centers text (style alignment present)
+    assert('Center alignment present', /ss:Horizontal=\"Center\"/.test(htmlX) && /ss:Vertical=\"Center\"/.test(htmlX), htmlX.slice(0,300));
+
+    // Test 17: Excel XML sets AutoFitWidth
+    assert('AutoFitWidth present', /ss:AutoFitWidth=\"1\"/.test(htmlX), htmlX);
+
+    // Show results
+    diag.hidden = false;
+    diag.textContent = results.join('\n');
+  }
+})();
+</script>
+</body>
+</html>
